@@ -1,6 +1,7 @@
 # database.py
 import os
 import logging
+import local_settings  # reads .env
 from datetime import datetime
 from contextlib import contextmanager
 from sqlalchemy import create_engine, Column, Integer, String, Text, Boolean, DateTime, ForeignKey

@@ -1,13 +1,68 @@
 # Auto-Embedding Generative Adversarial Network (AEGAN) for High-Resolution Image Synthesis
 
-![System Architecture](figures/fig5.1_architecture.png)  
-*High-Level System Architecture (Refer to [Documentation](#documentation))*
-
 [![GitHub](https://img.shields.io/badge/GitHub-Repo-blue)](https://github.com/Manognya86/Manognya86-AE-GAN-SRGAN-for-Hi-Res-Image-Synthesis-PyTorch.git)
 [![PyTorch](https://img.shields.io/badge/PyTorch-1.13.1%2B-orange)](https://pytorch.org)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 A deep learning system that transforms low-resolution images into high-quality outputs (up to 512x512) using a two-stage GAN architecture. Developed by **Team R2D2** for the course **CIS 579 - Artificial Intelligence**.
+
+---
+
+![Three photographs from 1905 to 1915: the gray input, the restored picture, and the real colors](restore/results/before_after.jpg)
+
+*Left: what the program gets. Middle: what it makes of it. Right: the real colors, known from three plates taken through color filters.*
+
+## 🆕 Version 2: restore old photographs
+
+*Added in December 2026 by Manognya Lokesh Reddy. It lives in [`restore/`](restore/); the first version is described [below](#-features).*
+
+The first version pressed every picture into a square, cleaned it with one network and enlarged it with another. It could not add color. Version 2 works in two steps:
+
+1. **Color.** [DDColor](https://github.com/piddnad/DDColor) (ICCV 2023) looks at the gray picture and suggests a color for every point. The brightness of the photograph stays exactly as it was.
+2. **Size.** [DAT-2](https://github.com/zhengchen1999/DAT) (ICCV 2023), trained by Philip Hofmann on photographs that were damaged on purpose, makes the picture four times as wide and high and repairs noise and blur on the way. Large pictures are done in overlapping tiles, so a laptop graphics card is enough.
+
+### Try it
+
+```bash
+pip install -r restore/requirements.txt
+python -m restore.app                        # a web page on http://127.0.0.1:8000
+python -m restore old.jpg new.png            # or without the page
+```
+
+The weights (about 1 GB) are downloaded from Hugging Face on first use. After that, no picture leaves your computer.
+
+### How good is it?
+
+For most old photographs nobody knows the real colors. For these, somebody does: between 1905 and 1915 Sergei Prokudin-Gorskii photographed the Russian Empire
+with a blue, a green and a red filter. The [Library of Congress](https://www.loc.gov/collections/prokudin-gorskii/) has scanned the plates.
+For the test, 23 of his photographs were made gray, and the program had to bring the color back.
+
+| Average distance to the real colors (Lab, smaller is better) | |
+|---|---:|
+| Left gray | 18.7 |
+| Colorized | **17.5** |
+
+In 14 of 23 photographs the guess was closer to the real colors than gray. **It is still a guess:** a blue coat can come back green, and the web page says so.
+
+Then the same photographs were made four times smaller and saved as JPEG, and every method had to enlarge them:
+
+| | Likeness (DINOv2) | SSIM | PSNR | Time per photograph |
+|---|---:|---:|---:|---:|
+| Ordinary enlarging (bicubic) | 0.814 | 0.690 | 25.9 dB | – |
+| ESRGAN, the network of the first version | 0.743 | 0.660 | 24.7 dB | 0.3 s |
+| **DAT-2, version 2** | 0.788 | 0.648 | 24.1 dB | 1.9 s |
+| ATD, a second choice (`--upscaler atd`) | 0.788 | 0.648 | 24.1 dB | 3.6 s |
+
+Likeness compares what a picture shows, 1 means the same. SSIM and PSNR compare point by point. The time was measured on an RTX 4050 laptop card.
+
+**Sharper is not the same as truer.** Ordinary enlarging is blurry, but it stays closest to the original in all three numbers, because it invents nothing. A network draws clean edges and textures, and some of them were never there. Of the networks, DAT-2 and ATD keep better what a picture shows than ESRGAN, and they do not enlarge the marks of the JPEG compression the way it does. DAT-2 is as good as ATD and faster. So use this step to look at a photograph, not to prove what was in it.
+
+`python -m restore.evaluate` repeats the test.
+
+### Also changed in the first version
+
+* The secret keys are no longer part of the repository. `local_settings.py` creates new ones on every computer.
+* The database with test accounts was removed. `python database.py create` makes a new one with one administrator; choose the password with `DEFAULT_ADMIN_PASSWORD` in `.env` before that.
 
 ---
 
@@ -62,7 +117,7 @@ A deep learning system that transforms low-resolution images into high-quality o
 
 3. **Install Dependencies**:
    ```bash
-   pip install -r requirements-lock.txt
+   pip install -r requirements.txt
    ```
 
 4. **Initialize Database**:
@@ -70,12 +125,8 @@ A deep learning system that transforms low-resolution images into high-quality o
    python database.py create
    ```
 
-5. **Configure Environment**:
-   Create a `.env` file:
-   ```bash
-   JWT_SECRET_KEY="your_secure_key_here"
-   DATABASE_URI="sqlite:///aegan.db"
-   ```
+5. **Configure Environment** (optional):
+   The first start creates the keys it needs in a new `.env` file. Set `DATABASE_URL` there to use another database.
 
 ---
 
@@ -196,4 +247,3 @@ python train.py --epochs 100 --batch-size 32 --dataset-path ./data --lr 0.0002
 ---
 ## 📜 License
 MIT License. See [LICENSE](LICENSE) for details.
-```

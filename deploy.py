@@ -5,6 +5,7 @@ from werkzeug.security import generate_password_hash
 
 import os
 import logging
+import local_settings  # makes the secret keys on the first start
 from datetime import datetime, timedelta
 import shutil
 from database import Session, User, ImageRecord, init_db
@@ -23,8 +24,8 @@ limiter = Limiter(key_func=get_remote_address)
 
 # Application Configuration
 app.config.update({
-    'SECRET_KEY': os.getenv('SECRET_KEY', 'super-secret-key-1234'),
-    'JWT_SECRET_KEY': os.getenv('JWT_SECRET_KEY', 'jwt-super-secret-5678'),
+    'SECRET_KEY': os.environ['SECRET_KEY'],
+    'JWT_SECRET_KEY': os.environ['JWT_SECRET_KEY'],
     'JWT_TOKEN_LOCATION': ['cookies', 'headers'],
     'JWT_ACCESS_COOKIE_NAME': 'access_token',
     'JWT_COOKIE_CSRF_PROTECT': False,

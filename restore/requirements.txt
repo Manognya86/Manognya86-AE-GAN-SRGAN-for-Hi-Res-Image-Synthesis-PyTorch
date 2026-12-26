@@ -1,0 +1,14 @@
+torch>=2.4
+pillow
+numpy
+opencv-python-headless
+spandrel>=0.4
+huggingface_hub
+# the web page
+fastapi
+uvicorn
+python-multipart
+# only for restore/evaluate.py and the tests
+transformers
+pytest
+httpx
