@@ -62,7 +62,7 @@ Likeness compares what a picture shows, 1 means the same. SSIM and PSNR compare 
 ### Also changed in the first version
 
 * The secret keys are no longer part of the repository. `local_settings.py` creates new ones on every computer.
-* The database with test accounts was removed. `python database.py create` makes a new one with one administrator; choose the password with `DEFAULT_ADMIN_PASSWORD` in `.env` before that.
+* The database with test accounts was removed. `python database.py create` makes a new one with one administrator, `admin`. Choose the password before that with `DEFAULT_ADMIN_PASSWORD` in `.env`; without it, a random password is made and shown once on the console.
 
 ---
 
@@ -246,4 +246,4 @@ python train.py --epochs 100 --batch-size 32 --dataset-path ./data --lr 0.0002
 
 ---
 ## 📜 License
-MIT License. See [LICENSE](LICENSE) for details.
+MIT License. See [LICENSE](LICENSE) for details. It covers what the team wrote. These files come from other projects, some of them changed, and stay under the terms of their authors: `aegan_model.py`, `refiner_model.py`, `vutils.py`, `calculate_inception_score/`, `calculate_ms_ssim/` and `images/` from [AEGAN](https://github.com/guoyongcs/AEGAN), `esrgan_model.py` from [ESRGAN](https://github.com/xinntao/ESRGAN), and `restore/ddcolor.py` from [DDColor](https://github.com/piddnad/DDColor).

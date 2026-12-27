@@ -28,7 +28,7 @@ You will see the Start page
 Click on Proceed button
 You will be redirected to Login page 
 Username: admin
-Password: admin123  # you can use this to access the web application with admin role 
+Password: shown once in the terminal at the first start, or the one you set before that as DEFAULT_ADMIN_PASSWORD in the file .env  # you can use this to access the web application with admin role 
 
 OR
 

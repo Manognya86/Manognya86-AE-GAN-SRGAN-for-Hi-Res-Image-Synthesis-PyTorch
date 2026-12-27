@@ -1,6 +1,7 @@
 # database.py
 import os
 import logging
+import secrets
 import local_settings  # reads .env
 from datetime import datetime
 from contextlib import contextmanager
@@ -115,18 +116,23 @@ def init_db():
         
         with get_db() as db:
             admin_username = os.getenv('DEFAULT_ADMIN_USER', 'admin')
-            admin_password = os.getenv('DEFAULT_ADMIN_PASSWORD', 'admin123')
+            admin_password = os.getenv('DEFAULT_ADMIN_PASSWORD')
             
             admin = db.query(User).filter_by(username=admin_username).first()
             if not admin:
+                random_password = None if admin_password else secrets.token_urlsafe(12)
                 new_admin = User(
                     username=admin_username,
-                    password=generate_password_hash(admin_password),
+                    password=generate_password_hash(admin_password or random_password),
                     role='admin'
                 )
                 db.add(new_admin)
                 db.commit()
                 logger.info(f"Created admin user: {admin_username}")
+                if random_password:
+                    # print, not logger: a password must not end up in a log file
+                    print(f"\nThe password of '{admin_username}' is {random_password}\n"
+                          "It is random and shown only this once, so write it down now.\n", flush=True)
                 
     except Exception as e:
         logger.error(f"Database initialization failed: {str(e)}")

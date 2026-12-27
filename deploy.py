@@ -1,7 +1,6 @@
 from flask import Flask, render_template, request, jsonify, redirect, url_for, send_from_directory
 from flask_jwt_extended import JWTManager, jwt_required, get_jwt_identity, unset_jwt_cookies, get_jwt, verify_jwt_in_request
 from werkzeug.utils import secure_filename
-from werkzeug.security import generate_password_hash
 
 import os
 import logging
@@ -57,25 +56,12 @@ os.makedirs(app.config['MODEL_DIR'], exist_ok=True)
 
 def initialize_app():
     try:
-        init_db()
-        session = Session()
-        admin_username = os.getenv('DEFAULT_ADMIN_USER', 'admin')
-        admin_password = os.getenv('DEFAULT_ADMIN_PASSWORD', 'admin123')
-        if not session.query(User).filter_by(username=admin_username).first():
-            admin = User(
-                username=admin_username,
-                password=generate_password_hash(admin_password),
-                role='admin'
-            )
-            session.add(admin)
-            session.commit()
-            logger.info(f"Created admin user: {admin_username}")
+        init_db()  # also creates the administrator
     except Exception as e:
         logger.error(f"Initialization error: {str(e)}")
         raise
     finally:
         logger.info(f"Starting with DB: {app.config['SQLALCHEMY_DATABASE_URI']}")
-        session.close()
 
 def allowed_file(filename):
     return '.' in filename and            filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
