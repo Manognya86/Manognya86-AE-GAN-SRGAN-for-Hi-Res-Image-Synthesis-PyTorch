@@ -97,7 +97,7 @@ Likeness compares what a picture shows, 1 means the same. SSIM and PSNR compare 
 📥 Installation
 
 ### Prerequisites
-- **Python 3.8+**  
+- **Python 3.11** (the packages in `requirements.txt` fit only 3.10 and 3.11)  
 - **NVIDIA GPU** (Recommended for training) with CUDA 11.7  
 - **RAM**: 16GB+ (32GB for large datasets)  
 
@@ -127,6 +127,9 @@ Likeness compares what a picture shows, 1 means the same. SSIM and PSNR compare 
 
 5. **Configure Environment** (optional):
    The first start creates the keys it needs in a new `.env` file. Set `DATABASE_URL` there to use another database.
+
+6. **Add the Weights** (to enhance images):
+   They are not in the repository. The server needs two files in `models/latest/`: `refinerG.pth`, the team's trained weights for `_RefinerG` in `aegan_model.py`, and `RRDB_ESRGAN_x4.pth`, the published weights of [ESRGAN](https://github.com/xinntao/ESRGAN).
 
 ---
 
@@ -190,9 +193,7 @@ python train.py --epochs 100 --batch-size 32 --dataset-path ./data --lr 0.0002
 - **Model Metrics**:
   - FID Score < 25 (target).
   - PSNR > 28 dB.
-- **API Testing**:
-  - Postman collection in `/tests/postman`.
-  - Role-based access tests with `pytest`.
+- **Tests**: `python -m pytest tests` checks version 2.
 - **Security**:
   - OWASP ZAP scans for JWT/auth vulnerabilities.
   - Penetration tests for RBAC bypass.
@@ -240,10 +241,10 @@ python train.py --epochs 100 --batch-size 32 --dataset-path ./data --lr 0.0002
 ## 📚 Documentation
 - **Key Files**:
   - Model Architecture: `aegan_model.py`, `refiner_model.py`
-  - Training: `train.py`, `dataloader.py`
+  - Training: `train.py`
   - API: `deploy.py`, `inference_api.py`
   - Database: `database.py`
 
 ---
 ## 📜 License
-MIT License. See [LICENSE](LICENSE) for details. It covers what the team wrote. These files come from other projects, some of them changed, and stay under the terms of their authors: `aegan_model.py`, `refiner_model.py`, `vutils.py`, `calculate_inception_score/`, `calculate_ms_ssim/` and `images/` from [AEGAN](https://github.com/guoyongcs/AEGAN), `esrgan_model.py` from [ESRGAN](https://github.com/xinntao/ESRGAN), and `restore/ddcolor.py` from [DDColor](https://github.com/piddnad/DDColor).
+MIT License. See [LICENSE](LICENSE) for details. It covers what the team wrote. These files come from other projects, some of them changed, and stay under the terms of their authors: `aegan_model.py`, `refiner_model.py`, `vutils.py`, `calculate_inception_score/`, `calculate_ms_ssim/` and `images/` from [AEGAN](https://github.com/guoyongcs/AEGAN), `esrgan_model.py` from [ESRGAN](https://github.com/xinntao/ESRGAN), and `restore/ddcolor.py` from [DDColor](https://github.com/piddnad/DDColor). The license does not cover the pictures and the video in `static/`.

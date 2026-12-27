@@ -1,23 +1,15 @@
 # app.py
-from flask import Flask
-from flask_migrate import Migrate
-from database import db, initialize_database
+# Starts the same server as deploy.py, for "python app.py" and "flask run"
 
 def create_app():
-    app = Flask(__name__)
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///aegan.db'
-    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    from deploy import initialize_app
+    from routes import app  # the app of deploy.py with all its pages
 
-    # Initialize database
-    db.init_app(app)
-    Migrate(app, db)
-    
     # Create tables and admin user
-    initialize_database(app)
+    initialize_app()
 
     return app
 
 if __name__ == '__main__':
     app = create_app()
     app.run(debug=True)
-
